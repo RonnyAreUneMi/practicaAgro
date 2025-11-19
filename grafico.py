@@ -1,7 +1,6 @@
 import os
 import sys
 
-# CRÍTICO: Configurar encoding ANTES de importar psycopg2
 os.environ['PGCLIENTENCODING'] = 'UTF8'
 os.environ['PYTHONIOENCODING'] = 'utf-8'
 
@@ -9,9 +8,8 @@ import psycopg2
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# CONFIGURACIÓN - USA LA BASE DE DATOS CORRECTA
 DB_CONFIG = {
-    'dbname': 'genetica_comparada',  # ← CAMBIO AQUÍ
+    'dbname': 'genetica_comparada',  
     'user': 'postgres',
     'password': '123',
     'host': 'localhost',
@@ -23,10 +21,10 @@ def conectar_db():
     try:
         conn = psycopg2.connect(**DB_CONFIG)
         conn.set_client_encoding('UTF8')
-        print("✓ Conexión exitosa a PostgreSQL\n")
+        print("[OK] Conexion exitosa a PostgreSQL\n")
         return conn
     except Exception as e:
-        print(f"✗ Error de conexión: {e}")
+        print(f"[ERROR] Error de conexion: {e}")
         print(f"\nVerifica que la base de datos '{DB_CONFIG['dbname']}' existe")
         return None
 
@@ -92,7 +90,7 @@ def generar_grafico_barras(df, archivo_salida='grafico_gc.png'):
     
     plt.tight_layout()
     plt.savefig(archivo_salida, dpi=300, bbox_inches='tight')
-    print(f"✓ Gráfico guardado: {archivo_salida}")
+    print(f"[OK] Grafico guardado: {archivo_salida}")
     plt.close()
 
 def generar_grafico_comparativo(df, archivo_salida='comparacion_especies.png'):
@@ -144,20 +142,20 @@ def generar_grafico_comparativo(df, archivo_salida='comparacion_especies.png'):
     
     plt.tight_layout()
     plt.savefig(archivo_salida, dpi=300, bbox_inches='tight')
-    print(f"✓ Gráfico comparativo guardado: {archivo_salida}")
+    print(f"[OK] Grafico comparativo guardado: {archivo_salida}")
     plt.close()
 
 def exportar_csv(df, archivo_salida='resultados_gc.csv'):
     """Exporta resultados a CSV"""
     if df is None or df.empty:
-        print("⚠ No hay datos para exportar")
+        print("[AVISO] No hay datos para exportar")
         return
     
     try:
         df.to_csv(archivo_salida, index=False, encoding='utf-8-sig')
-        print(f"✓ Datos exportados a: {archivo_salida}")
+        print(f"[OK] Datos exportados a: {archivo_salida}")
     except Exception as e:
-        print(f"✗ Error al exportar CSV: {e}")
+        print(f"[ERROR] Error al exportar CSV: {e}")
 
 def generar_estadisticas(df):
     """Genera estadísticas descriptivas"""
@@ -165,10 +163,10 @@ def generar_estadisticas(df):
         return
     
     print("\n" + "="*70)
-    print(" "*20 + "ESTADÍSTICAS DE CONTENIDO GC")
+    print(" "*20 + "ESTADISTICAS DE CONTENIDO GC")
     print("="*70)
     
-    print("\n📊 Resumen por especie:")
+    print("\nResumen por especie:")
     print("-" * 70)
     resumen = df.groupby('especie').agg({
         'gc_porcentaje': ['count', 'mean', 'min', 'max', 'std'],
@@ -183,15 +181,15 @@ def generar_estadisticas(df):
     
     for i, especie in enumerate(df['especie'].unique(), 1):
         df_especie = df[df['especie'] == especie]
-        print(f"\n🔬 Especie {i}: {especie}")
+        print(f"\nEspecie {i}: {especie}")
         print(f"   {'─'*60}")
-        print(f"   • Número de secuencias: {len(df_especie)}")
-        print(f"   • GC promedio: {df_especie['gc_porcentaje'].mean():.2f}%")
-        print(f"   • GC mínimo: {df_especie['gc_porcentaje'].min():.2f}%")
-        print(f"   • GC máximo: {df_especie['gc_porcentaje'].max():.2f}%")
+        print(f"   - Numero de secuencias: {len(df_especie)}")
+        print(f"   - GC promedio: {df_especie['gc_porcentaje'].mean():.2f}%")
+        print(f"   - GC minimo: {df_especie['gc_porcentaje'].min():.2f}%")
+        print(f"   - GC maximo: {df_especie['gc_porcentaje'].max():.2f}%")
         if df_especie['gc_porcentaje'].std() > 0:
-            print(f"   • Desviación estándar GC: {df_especie['gc_porcentaje'].std():.2f}%")
-        print(f"   • Longitud promedio: {df_especie['longitud'].mean():.0f} bp")
+            print(f"   - Desviacion estandar GC: {df_especie['gc_porcentaje'].std():.2f}%")
+        print(f"   - Longitud promedio: {df_especie['longitud'].mean():.0f} bp")
     
     # Análisis comparativo
     if len(df['especie'].unique()) >= 2:
@@ -204,13 +202,13 @@ def generar_estadisticas(df):
         esp2_data = df[df['especie'] == especies_list[1]]['gc_porcentaje'].mean()
         diferencia = abs(esp1_data - esp2_data)
         
-        print(f"\n📈 Diferencia de contenido GC promedio: {diferencia:.2f}%")
+        print(f"\nDiferencia de contenido GC promedio: {diferencia:.2f}%")
         if esp1_data > esp2_data:
-            print(f"   → {especies_list[0]} tiene mayor contenido GC (+{diferencia:.2f}%)")
-            print(f"   → Esto puede indicar mayor estabilidad térmica del ADN")
+            print(f"   -> {especies_list[0]} tiene mayor contenido GC (+{diferencia:.2f}%)")
+            print(f"   -> Esto puede indicar mayor estabilidad termica del ADN")
         else:
-            print(f"   → {especies_list[1]} tiene mayor contenido GC (+{diferencia:.2f}%)")
-            print(f"   → Esto puede indicar mayor estabilidad térmica del ADN")
+            print(f"   -> {especies_list[1]} tiene mayor contenido GC (+{diferencia:.2f}%)")
+            print(f"   -> Esto puede indicar mayor estabilidad termica del ADN")
 
 def main():
     """Función principal"""
@@ -228,14 +226,14 @@ def main():
             df = consultar_vista_gc(conn)
             
             if df is not None and not df.empty:
-                print("📋 Datos obtenidos de la vista comparacion_gc:")
+                print("Datos obtenidos de la vista comparacion_gc:")
                 print("-" * 70)
                 print(df.to_string(index=False))
                 
                 generar_estadisticas(df)
                 
                 print("\n" + "="*70)
-                print(" "*20 + "GENERANDO GRÁFICOS Y ARCHIVOS")
+                print(" "*20 + "GENERANDO GRAFICOS Y ARCHIVOS")
                 print("="*70 + "\n")
                 
                 generar_grafico_barras(df)
@@ -243,33 +241,33 @@ def main():
                 exportar_csv(df)
                 
                 print("\n" + "="*70)
-                print(" "*20 + "✓ ANÁLISIS COMPLETADO EXITOSAMENTE")
+                print(" "*20 + "[OK] ANALISIS COMPLETADO EXITOSAMENTE")
                 print("="*70)
-                print("\n📁 Archivos generados:")
-                print("   • grafico_gc.png")
-                print("   • comparacion_especies.png")
-                print("   • resultados_gc.csv")
+                print("\nArchivos generados:")
+                print("   - grafico_gc.png")
+                print("   - comparacion_especies.png")
+                print("   - resultados_gc.csv")
                 print("\n" + "="*70 + "\n")
             else:
-                print("⚠ No se obtuvieron datos de la vista")
+                print("[AVISO] No se obtuvieron datos de la vista")
                 print("\nPosibles causas:")
                 print("  1. La vista 'comparacion_gc' no existe")
-                print("  2. La vista está vacía (no hay datos en las tablas)")
-                print("  3. Error en la función calcular_gc_porcentaje()")
+                print("  2. La vista esta vacia (no hay datos en las tablas)")
+                print("  3. Error en la funcion calcular_gc_porcentaje()")
                 print("\nVerifica en pgAdmin:")
                 print("  SELECT * FROM comparacion_gc;")
                 
         except Exception as e:
-            print(f"\n✗ Error durante la ejecución: {e}")
+            print(f"\n[ERROR] Error durante la ejecucion: {e}")
             import traceback
             traceback.print_exc()
             
         finally:
             conn.close()
-            print("\n🔌 Conexión cerrada")
+            print("\nConexion cerrada")
     else:
-        print("\n✗ No se pudo conectar a PostgreSQL")
-        print(f"\n💡 Verifica en pgAdmin que la base de datos '{DB_CONFIG['dbname']}' existe")
+        print("\n[ERROR] No se pudo conectar a PostgreSQL")
+        print(f"\nVerifica en pgAdmin que la base de datos '{DB_CONFIG['dbname']}' existe")
 
 if __name__ == "__main__":
     main()
